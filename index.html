@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treino de Intervalos Musicais</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Tela inicial -->
+  <div id="screen-start" class="screen active">
+    <div class="card">
+      <div class="app-logo">♩</div>
+      <h1>Treino de Intervalos Musicais</h1>
+      <p class="subtitle">Escolha um nível para começar a praticar</p>
+      <div class="levels-grid">
+        <button class="level-btn" data-level="1">
+          <span class="level-num">1</span>
+          <div class="level-info">
+            <span class="level-title">Notas naturais</span>
+            <span class="level-desc">Sem acidentes — intervalos básicos</span>
+          </div>
+        </button>
+        <button class="level-btn" data-level="2">
+          <span class="level-num">2</span>
+          <div class="level-info">
+            <span class="level-title">Com acidentes</span>
+            <span class="level-desc">Sustenidos e bemóis incluídos</span>
+          </div>
+        </button>
+        <button class="level-btn" data-level="3">
+          <span class="level-num">3</span>
+          <div class="level-info">
+            <span class="level-title">Sem alternativas</span>
+            <span class="level-desc">Digite o nome do intervalo</span>
+          </div>
+        </button>
+        <button class="level-btn" data-level="4">
+          <span class="level-num">4</span>
+          <div class="level-info">
+            <span class="level-title">Formação de acordes</span>
+            <span class="level-desc">Intervalos aplicados a tríades</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela do quiz -->
+  <div id="screen-quiz" class="screen">
+    <div class="card">
+      <div class="quiz-header">
+        <div class="header-top">
+          <button id="btn-exit" class="btn-exit" title="Voltar ao início">← Sair</button>
+          <span id="question-counter" class="q-counter">Questão 1 de 10</span>
+          <span id="score-display" class="score-display">✓ 0</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="question-area">
+        <!-- Intervalo: exibe duas notas -->
+        <div id="interval-display" class="interval-display">
+          <span id="note-from" class="note-badge">C</span>
+          <span class="arrow">→</span>
+          <span id="note-to" class="note-badge">E</span>
+        </div>
+        <!-- Pergunta textual (nível 4) -->
+        <p id="question-prompt" class="question-prompt hidden"></p>
+      </div>
+
+      <!-- Alternativas múltipla escolha (níveis 1, 2, 4) -->
+      <div id="options-area" class="options-grid"></div>
+
+      <!-- Campo de texto (nível 3) -->
+      <div id="text-area" class="text-area hidden">
+        <input
+          type="text"
+          id="answer-input"
+          class="answer-input"
+          placeholder="Ex: terça maior, 5J, segunda menor…"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button id="btn-submit-text" class="btn-primary">Confirmar</button>
+      </div>
+
+      <!-- Feedback após responder -->
+      <div id="feedback-area" class="feedback-area hidden">
+        <p id="feedback-msg" class="feedback-msg"></p>
+        <div id="explanation-box" class="explanation-box"></div>
+        <button id="btn-next" class="btn-primary">Próxima questão →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de resultados -->
+  <div id="screen-results" class="screen">
+    <div class="card">
+      <div class="results-icon" id="results-icon">🎯</div>
+      <h2>Sessão concluída!</h2>
+      <div class="results-score-block">
+        <span id="final-score" class="final-score">7 / 10</span>
+        <span id="final-percent" class="final-percent">70%</span>
+      </div>
+      <p id="result-recommendation" class="recommendation"></p>
+      <div class="results-actions">
+        <button id="btn-retry" class="btn-secondary">Repetir nível</button>
+        <button id="btn-home" class="btn-primary">Escolher nível</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB: abre o guia de intervalos -->
+  <button id="fab-guide" class="fab" title="Guia de intervalos">?</button>
+
+  <!-- Subpágina: Guia de Intervalos -->
+  <div id="guide-overlay" class="guide-overlay">
+    <div class="guide-inner">
+
+      <div class="guide-header">
+        <button id="btn-close-guide" class="guide-back">← Voltar</button>
+        <span class="guide-title">♩ Guia de Intervalos</span>
+      </div>
+
+      <!-- 1. Definição -->
+      <section class="guide-section">
+        <h3>O que é um intervalo musical?</h3>
+        <p>Um <strong>intervalo</strong> é a distância entre duas notas. Essa distância tem um nome preciso que depende de duas informações: <strong>quantas letras</strong> existem entre as notas e <strong>quantos semitons</strong> as separam.</p>
+        <p>Intervalos são a base de tudo em harmonia: escalas, acordes, progressões e melodias são construídos empilhando intervalos.</p>
+        <div class="guide-callout">
+          <strong>Regra fundamental:</strong> o nome do intervalo não vem só dos semitons — a grafia das notas também importa. B→F e F→B têm a mesma distância sonora (6 semitons), mas são intervalos diferentes: quinta diminuta e quarta aumentada.
+        </div>
+      </section>
+
+      <!-- 2. Como nomear -->
+      <section class="guide-section">
+        <h3>Como nomear um intervalo</h3>
+        <div class="guide-steps">
+          <div class="guide-step">
+            <span class="step-num">1</span>
+            <div class="step-text">
+              <strong>Conte as letras</strong> da nota inicial até a final (incluindo as duas). Isso dá o <strong>número</strong> do intervalo.<br>
+              Ex: C → E = C, D, E = <strong>3 letras → terça</strong>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">2</span>
+            <div class="step-text">
+              <strong>Conte os semitons</strong> (cada tecla do piano, preta ou branca). Isso determina a <strong>qualidade</strong>: maior, menor, justa, aumentada ou diminuta.<br>
+              Ex: C → E = 4 semitons → <strong>terça maior</strong>
+            </div>
+          </div>
+        </div>
+        <div class="guide-callout">
+          <strong>Outro exemplo:</strong> C → Eb → 3 letras (C-D-E) = terça · 3 semitons = <strong>terça menor</strong>
+        </div>
+      </section>
+
+      <!-- 3. Tabela de referência -->
+      <section class="guide-section">
+        <h3>Tabela de referência</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Símbolo</th>
+                <th>Semitons</th>
+                <th>Exemplo</th>
+                <th>Caráter</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Segunda menor</td>  <td class="td-sym">2m</td>  <td>1</td>  <td>C → C#</td> <td class="td-char">Tenso, dissonante</td></tr>
+              <tr><td>Segunda maior</td>  <td class="td-sym">2M</td>  <td>2</td>  <td>C → D</td>  <td class="td-char">Passos de escala</td></tr>
+              <tr><td>Terça menor</td>    <td class="td-sym">3m</td>  <td>3</td>  <td>A → C</td>  <td class="td-char">Melancólico, suave</td></tr>
+              <tr><td>Terça maior</td>    <td class="td-sym">3M</td>  <td>4</td>  <td>C → E</td>  <td class="td-char">Alegre, brilhante</td></tr>
+              <tr><td>Quarta justa</td>   <td class="td-sym">4J</td>  <td>5</td>  <td>C → F</td>  <td class="td-char">Estável, aberto</td></tr>
+              <tr><td>Trítono (4A / 5d)</td><td class="td-sym td-tritone">T</td><td>6</td><td>F → B</td><td class="td-char">Instável, tenso</td></tr>
+              <tr><td>Quinta justa</td>   <td class="td-sym">5J</td>  <td>7</td>  <td>C → G</td>  <td class="td-char">Forte, estável</td></tr>
+              <tr><td>Quinta aumentada</td><td class="td-sym">5A</td> <td>8</td>  <td>C → G#</td> <td class="td-char">Suspenso, ambíguo</td></tr>
+              <tr><td>Sexta menor</td>    <td class="td-sym">6m</td>  <td>8</td>  <td>A → F</td>  <td class="td-char">Amplo, melancólico</td></tr>
+              <tr><td>Sexta maior</td>    <td class="td-sym">6M</td>  <td>9</td>  <td>C → A</td>  <td class="td-char">Amplo, alegre</td></tr>
+              <tr><td>Sétima menor</td>   <td class="td-sym">7m</td>  <td>10</td> <td>C → Bb</td> <td class="td-char">Dominante, tenso</td></tr>
+              <tr><td>Sétima maior</td>   <td class="td-sym">7M</td>  <td>11</td> <td>C → B</td>  <td class="td-char">Brilhante, instável</td></tr>
+              <tr><td>Oitava justa</td>   <td class="td-sym">8J</td>  <td>12</td> <td>C → C</td>  <td class="td-char">Completo, uníssono</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">⚠ 5A e 6m têm o mesmo som (8 semitons). O nome correto depende da grafia: G# ou Ab.</p>
+      </section>
+
+      <!-- 4. Escala cromática -->
+      <section class="guide-section">
+        <h3>Aplicação na escala cromática</h3>
+        <p>A tabela abaixo mostra, a partir de cada nota raiz, qual nota corresponde a cada intervalo. Role horizontalmente para ver todos os intervalos.</p>
+        <div class="table-wrap" id="chromatic-table-container"></div>
+        <p class="table-note">Notas com # = sustenido (um semitom acima). Equivalências: C#=Db · D#=Eb · F#=Gb · G#=Ab · A#=Bb</p>
+      </section>
+
+      <!-- 5. Intervalos em acordes -->
+      <section class="guide-section">
+        <h3>Intervalos formando acordes</h3>
+        <p>Todo acorde é uma pilha de intervalos medidos a partir da <strong>tônica</strong>. Os acordes mais comuns usam apenas dois intervalos:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Acorde</th><th>Tônica→3ª</th><th>Tônica→5ª</th><th>Exemplo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Maior</strong></td>  <td>3M (4 st)</td><td>5J (7 st)</td><td>C + E + G</td></tr>
+              <tr><td><strong>Menor</strong></td>  <td>3m (3 st)</td><td>5J (7 st)</td><td>A + C + E</td></tr>
+              <tr><td><strong>Diminuto</strong></td><td>3m (3 st)</td><td>5d (6 st)</td><td>B + D + F</td></tr>
+              <tr><td><strong>Aumentado</strong></td><td>3M (4 st)</td><td>5A (8 st)</td><td>C + E + G#</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Para acordes de <strong>4 sons</strong> (tétrades), adiciona-se um terceiro intervalo: a sétima. Ex: Cmaj7 = C + E + G + B (3M + 5J + 7M).</p>
+      </section>
+
+    </div><!-- /guide-inner -->
+  </div><!-- /guide-overlay -->
+
+  <script src="script.js"></script>
+</body>
+</html>
