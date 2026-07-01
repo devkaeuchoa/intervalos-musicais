@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treino de Intervalos Musicais</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Tela inicial -->
+  <div id="screen-start" class="screen active">
+    <div class="card">
+      <div class="app-logo">♩</div>
+      <h1>Treino de Intervalos Musicais</h1>
+      <p class="subtitle">Escolha um nível para começar a praticar</p>
+      <div class="levels-grid">
+        <button class="level-btn" data-level="1">
+          <span class="level-num">1</span>
+          <div class="level-info">
+            <span class="level-title">Notas naturais</span>
+            <span class="level-desc">Sem acidentes — intervalos básicos</span>
+          </div>
+        </button>
+        <button class="level-btn" data-level="2">
+          <span class="level-num">2</span>
+          <div class="level-info">
+            <span class="level-title">Com acidentes</span>
+            <span class="level-desc">Sustenidos e bemóis incluídos</span>
+          </div>
+        </button>
+        <button class="level-btn" data-level="3">
+          <span class="level-num">3</span>
+          <div class="level-info">
+            <span class="level-title">Sem alternativas</span>
+            <span class="level-desc">Digite o nome do intervalo</span>
+          </div>
+        </button>
+        <button class="level-btn" data-level="4">
+          <span class="level-num">4</span>
+          <div class="level-info">
+            <span class="level-title">Formação de acordes</span>
+            <span class="level-desc">Intervalos aplicados a tríades</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela do quiz -->
+  <div id="screen-quiz" class="screen">
+    <div class="card">
+      <div class="quiz-header">
+        <div class="header-top">
+          <button id="btn-exit" class="btn-exit" title="Voltar ao início">← Sair</button>
+          <span id="question-counter" class="q-counter">Questão 1 de 10</span>
+          <span id="score-display" class="score-display">✓ 0</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="question-area">
+        <!-- Intervalo: exibe duas notas -->
+        <div id="interval-display" class="interval-display">
+          <span id="note-from" class="note-badge">C</span>
+          <span class="arrow">→</span>
+          <span id="note-to" class="note-badge">E</span>
+        </div>
+        <!-- Pergunta textual (nível 4) -->
+        <p id="question-prompt" class="question-prompt hidden"></p>
+      </div>
+
+      <!-- Alternativas múltipla escolha (níveis 1, 2, 4) -->
+      <div id="options-area" class="options-grid"></div>
+
+      <!-- Campo de texto (nível 3) -->
+      <div id="text-area" class="text-area hidden">
+        <input
+          type="text"
+          id="answer-input"
+          class="answer-input"
+          placeholder="Ex: terça maior, 5J, segunda menor…"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button id="btn-submit-text" class="btn-primary">Confirmar</button>
+      </div>
+
+      <!-- Feedback após responder -->
+      <div id="feedback-area" class="feedback-area hidden">
+        <p id="feedback-msg" class="feedback-msg"></p>
+        <div id="explanation-box" class="explanation-box"></div>
+        <button id="btn-next" class="btn-primary">Próxima questão →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de resultados -->
+  <div id="screen-results" class="screen">
+    <div class="card">
+      <div class="results-icon" id="results-icon">🎯</div>
+      <h2>Sessão concluída!</h2>
+      <div class="results-score-block">
+        <span id="final-score" class="final-score">7 / 10</span>
+        <span id="final-percent" class="final-percent">70%</span>
+      </div>
+      <p id="result-recommendation" class="recommendation"></p>
+      <div class="results-actions">
+        <button id="btn-retry" class="btn-secondary">Repetir nível</button>
+        <button id="btn-home" class="btn-primary">Escolher nível</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
