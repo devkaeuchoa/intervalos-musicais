@@ -545,6 +545,12 @@ h1 {
 .btn-secondary:hover { background: #f0f4ff; transform: translateY(-1px); }
 .btn-secondary:focus-visible { outline: 3px solid var(--primary-focus); outline-offset: 2px; }
 
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-secondary:disabled:hover { background: #fff; transform: none; }
+
 /* =============================
    Tela de resultados
    ============================= */
@@ -830,19 +836,25 @@ tr:nth-child(even) td { background: #fafbfe; }
    Prática — braço do violão
    ============================= */
 .fretboard-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   border-radius: var(--radius-sm);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   margin-bottom: 0.5rem;
 }
 
 .fretboard {
-  min-width: 760px;
-  background: linear-gradient(180deg, #8a5a38, #6b4327 55%, #52341c);
+  background: linear-gradient(180deg, #1e293b, #16202e 55%, #0f172a);
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.85rem 0.5rem;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+}
+
+.fretboard-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fretboard-grid {
+  min-width: 760px;
 }
 
 .fret-markers-row,
@@ -865,7 +877,7 @@ tr:nth-child(even) td { background: #fafbfe; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(244, 237, 225, 0.75);
+  background: rgba(226, 232, 240, 0.7);
 }
 
 .string-row {
@@ -880,7 +892,7 @@ tr:nth-child(even) td { background: #fafbfe; }
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(230, 220, 200, 0.8);
+  background: rgba(203, 213, 225, 0.7);
   z-index: 0;
 }
 
@@ -896,13 +908,16 @@ tr:nth-child(even) td { background: #fafbfe; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background var(--transition);
+  opacity: 1;
+  transition: background var(--transition), opacity var(--transition);
 }
 
 .fret-cell:hover { background: rgba(255, 255, 255, 0.1); }
 .fret-cell:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
-.fret-cell.fret-open { border-right: 4px solid #f4ede1; }
+.fret-cell.fret-open { border-right: 4px solid #e2e8f0; }
+
+.fret-cell.dimmed { opacity: 0.3; }
 
 .note-badge-small {
   display: none;
@@ -925,26 +940,52 @@ tr:nth-child(even) td { background: #fafbfe; }
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
+.fret-cell.role-third .note-badge-small { background: #14b8a6; }
+.fret-cell.role-fifth .note-badge-small { background: #8b5cf6; }
+
 .fret-numbers-row { height: 20px; margin-top: 0.25rem; }
 
 .fret-num-cell {
   text-align: center;
   font-size: 0.72rem;
   font-weight: 700;
-  color: rgba(244, 237, 225, 0.8);
+  color: rgba(226, 232, 240, 0.8);
 }
 
-.fretboard-actions {
+.fretboard-toolbar {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
-  gap: 0.65rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
 }
 
-.fretboard-actions .btn-secondary {
-  width: auto;
-  flex: 1;
-  padding: 0.7rem 1rem;
-  font-size: 0.85rem;
+.toolbar-toggle {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #e2e8f0;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transition);
 }
+
+.toolbar-toggle:hover { background: rgba(255, 255, 255, 0.18); }
+.toolbar-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.toolbar-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.toolbar-buttons .btn-secondary { width: 100%; }
 
 .filter-label {
   font-size: 0.8rem;
@@ -982,6 +1023,114 @@ tr:nth-child(even) td { background: #fafbfe; }
   border-color: var(--primary);
   color: #fff;
 }
+
+/* =============================
+   Prática — legenda de cores
+   ============================= */
+.fretboard-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.legend-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-swatch.swatch-normal  { background: var(--primary); }
+.legend-swatch.swatch-root   { background: #f59e0b; }
+.legend-swatch.swatch-third  { background: #14b8a6; }
+.legend-swatch.swatch-fifth  { background: #8b5cf6; }
+.legend-swatch.swatch-dimmed { background: #cbd5e1; }
+
+/* =============================
+   Prática — FAB e modal de ajuda
+   ============================= */
+.practice-fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  font-size: 1.35rem;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 18px rgba(81, 112, 215, 0.45);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.practice-fab:hover {
+  background: var(--primary-hover);
+  transform: scale(1.1);
+  box-shadow: 0 6px 24px rgba(81, 112, 215, 0.55);
+}
+
+.practice-fab:focus-visible { outline: 3px solid var(--primary-focus); outline-offset: 3px; }
+
+.help-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 28, 46, 0.55);
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.help-modal {
+  position: relative;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-width: 440px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+
+.help-modal h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.help-modal ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-left: 1.1rem;
+}
+
+.help-modal li {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.help-modal li strong { color: var(--text); }
 
 /* =============================
    Responsivo
