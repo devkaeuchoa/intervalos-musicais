@@ -2,14 +2,14 @@
    Constantes musicais
    ============================= */
 
-const CHROMATIC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-const NATURAL   = ["C", "D", "E", "F", "G", "A", "B"];
+export const CHROMATIC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+export const NATURAL = ["C", "D", "E", "F", "G", "A", "B"];
 
 // Bemóis mapeados para seus equivalentes enarmônicos em sustenido
-const ENHARMONIC = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#" };
+export const ENHARMONIC = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#" };
 
 // Formas aceitas por escrito para cada intervalo (para o nível 3)
-const TEXT_ALIASES = {
+export const TEXT_ALIASES = {
   "Segunda menor":   ["segunda menor", "2m", "2ª menor", "2 menor", "semitom"],
   "Segunda maior":   ["segunda maior", "2M", "2ª maior", "2 maior", "tom"],
   "Terça menor":     ["terça menor", "terca menor", "3m", "3ª menor", "3 menor"],
@@ -30,12 +30,12 @@ const TEXT_ALIASES = {
    Funções musicais
    ============================= */
 
-function normalizeNote(note) {
+export function normalizeNote(note) {
   return ENHARMONIC[note] || note;
 }
 
 // Retorna quantos semitons de 'from' até 'to' subindo
-function getSemitones(from, to) {
+export function getSemitones(from, to) {
   const a = CHROMATIC.indexOf(normalizeNote(from));
   const b = CHROMATIC.indexOf(normalizeNote(to));
   if (a === -1 || b === -1) return null;
@@ -43,7 +43,7 @@ function getSemitones(from, to) {
 }
 
 // Conta o número do intervalo pelas letras (1-8)
-function getIntervalNumber(from, to) {
+export function getIntervalNumber(from, to) {
   const a = NATURAL.indexOf(from[0].toUpperCase());
   const b = NATURAL.indexOf(to[0].toUpperCase());
   if (a === -1 || b === -1) return null;
@@ -51,10 +51,19 @@ function getIntervalNumber(from, to) {
 }
 
 // Verifica se uma resposta digitada corresponde ao intervalo esperado
-function checkTextAnswer(typed, correctAnswer) {
+export function checkTextAnswer(typed, correctAnswer) {
   const clean = typed.trim().toLowerCase();
   const aliases = TEXT_ALIASES[correctAnswer] || [];
   return aliases.some(a => a.toLowerCase() === clean) || clean === correctAnswer.toLowerCase();
+}
+
+export function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 /* =============================
@@ -64,7 +73,7 @@ function checkTextAnswer(typed, correctAnswer) {
 // Cada questão: { from, to, answer, options, explanation }
 // Nível 4 usa { prompt, answer, options, explanation } sem 'from'/'to'
 
-const QUESTIONS = {
+export const QUESTIONS = {
 
   1: [
     { from: "C", to: "D", answer: "Segunda maior",
@@ -285,317 +294,3 @@ const QUESTIONS = {
       explanation: "Terça maior = 4 semitons acima. G → G#(1) → A(2) → A#(3) → B(4). A terça maior de G é <strong>B</strong>." },
   ],
 };
-
-// Nível 3 usa questões dos níveis 1 e 2 (mas sem exibir as alternativas)
-// O pool é gerado dinamicamente na função startQuiz()
-
-/* =============================
-   Estado do quiz
-   ============================= */
-let state = {
-  level: null,
-  pool: [],
-  current: 0,
-  score: 0,
-  total: 10,
-  answered: false,
-};
-
-/* =============================
-   Funções de UI
-   ============================= */
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function updateProgress() {
-  const pct = (state.current / state.total) * 100;
-  document.getElementById("progress-bar").style.width = pct + "%";
-  document.getElementById("question-counter").textContent =
-    `Questão ${state.current + 1} de ${state.total}`;
-  document.getElementById("score-display").textContent = `✓ ${state.score}`;
-}
-
-function renderQuestion() {
-  const q = state.pool[state.current];
-  state.answered = false;
-
-  // Limpa feedback
-  const feedbackArea = document.getElementById("feedback-area");
-  feedbackArea.classList.add("hidden");
-  document.getElementById("feedback-msg").className = "feedback-msg";
-
-  const isLevel4 = state.level === 4;
-  const isLevel3 = state.level === 3;
-
-  // Exibe display de intervalo ou prompt textual
-  const intervalDisplay = document.getElementById("interval-display");
-  const questionPrompt  = document.getElementById("question-prompt");
-
-  if (isLevel4 && !q.from) {
-    intervalDisplay.classList.add("hidden");
-    questionPrompt.classList.remove("hidden");
-    questionPrompt.innerHTML = q.prompt;
-  } else {
-    intervalDisplay.classList.remove("hidden");
-    questionPrompt.classList.add("hidden");
-    document.getElementById("note-from").textContent = q.from;
-    document.getElementById("note-to").textContent = q.to;
-  }
-
-  // Monta alternativas ou campo de texto
-  const optionsArea = document.getElementById("options-area");
-  const textArea    = document.getElementById("text-area");
-  const answerInput = document.getElementById("answer-input");
-
-  if (isLevel3) {
-    optionsArea.innerHTML = "";
-    optionsArea.classList.add("hidden");
-    textArea.classList.remove("hidden");
-    answerInput.value = "";
-    answerInput.className = "answer-input";
-    answerInput.disabled = false;
-    answerInput.focus();
-  } else {
-    textArea.classList.add("hidden");
-    optionsArea.classList.remove("hidden");
-    optionsArea.innerHTML = "";
-    const opts = shuffle(q.options);
-    opts.forEach(opt => {
-      const btn = document.createElement("button");
-      btn.className = "option-btn";
-      btn.textContent = opt;
-      btn.addEventListener("click", () => selectOption(btn, opt));
-      optionsArea.appendChild(btn);
-    });
-  }
-
-  updateProgress();
-}
-
-function selectOption(btn, chosen) {
-  if (state.answered) return;
-  state.answered = true;
-
-  const q = state.pool[state.current];
-  const correct = chosen === q.answer;
-
-  // Marca botões
-  document.querySelectorAll(".option-btn").forEach(b => {
-    b.disabled = true;
-    if (b.textContent === q.answer) b.classList.add("correct");
-    else if (b === btn && !correct) b.classList.add("wrong");
-  });
-
-  showFeedback(correct, q);
-}
-
-function submitTextAnswer() {
-  if (state.answered) return;
-
-  const q     = state.pool[state.current];
-  const input = document.getElementById("answer-input");
-  const typed = input.value;
-
-  if (!typed.trim()) return;
-
-  state.answered = true;
-  const correct  = checkTextAnswer(typed, q.answer);
-
-  input.disabled = true;
-  input.classList.add(correct ? "correct" : "wrong");
-
-  showFeedback(correct, q);
-}
-
-function showFeedback(correct, q) {
-  if (correct) state.score++;
-
-  const msg = document.getElementById("feedback-msg");
-  if (correct) {
-    const positives = [
-      "Boa! Isso mesmo.",
-      "Correto! Continue assim.",
-      "Excelente! Você acertou.",
-      "Perfeito!",
-    ];
-    msg.textContent = positives[Math.floor(Math.random() * positives.length)];
-    msg.classList.add("correct");
-  } else {
-    msg.innerHTML = `Quase. A resposta correta é <strong>${q.answer}</strong>.`;
-    msg.classList.add("wrong");
-  }
-
-  document.getElementById("explanation-box").innerHTML = q.explanation;
-  document.getElementById("feedback-area").classList.remove("hidden");
-}
-
-function nextQuestion() {
-  state.current++;
-  if (state.current >= state.total) {
-    showResults();
-  } else {
-    renderQuestion();
-  }
-}
-
-function showResults() {
-  showScreen("screen-results");
-
-  const pct = Math.round((state.score / state.total) * 100);
-  document.getElementById("final-score").textContent = `${state.score} / ${state.total}`;
-  document.getElementById("final-percent").textContent = `${pct}%`;
-
-  let icon, rec;
-  if (pct >= 90) {
-    icon = "🏆";
-    rec  = "Excelente! Você domina bem esses intervalos. Avance para o próximo nível ou tente o modo sem alternativas.";
-  } else if (pct >= 70) {
-    icon = "🎯";
-    rec  = "Muito bom! Revise os erros com atenção às letras das notas — o número do intervalo vem primeiro, a qualidade vem depois.";
-  } else if (pct >= 50) {
-    icon = "📖";
-    rec  = "Bom início. Primeiro descubra o número do intervalo contando as letras, depois olhe os semitons para definir a qualidade.";
-  } else {
-    icon = "🎸";
-    rec  = "Continue praticando! Comece pelos intervalos de terça e quinta — eles aparecem em quase todos os acordes.";
-  }
-
-  document.getElementById("results-icon").textContent = icon;
-  document.getElementById("result-recommendation").textContent = rec;
-  document.getElementById("progress-bar").style.width = "100%";
-}
-
-/* =============================
-   Inicialização do quiz
-   ============================= */
-
-function startQuiz(level) {
-  state.level   = level;
-  state.current = 0;
-  state.score   = 0;
-  state.total   = 10;
-  state.answered = false;
-
-  // Monta pool: nível 3 usa questões dos níveis 1 e 2
-  let source;
-  if (level === 3) {
-    source = [...QUESTIONS[1], ...QUESTIONS[2]];
-  } else {
-    source = QUESTIONS[level];
-  }
-
-  state.pool = shuffle(source).slice(0, state.total);
-
-  showScreen("screen-quiz");
-  renderQuestion();
-}
-
-/* =============================
-   Guia de intervalos — tabela cromática
-   ============================= */
-
-function buildChromaticTable() {
-  const intervals = [
-    { label: "2m", semi: 1 },
-    { label: "2M", semi: 2 },
-    { label: "3m", semi: 3 },
-    { label: "3M", semi: 4 },
-    { label: "4J", semi: 5 },
-    { label: "T",  semi: 6, tritone: true },   // 4A / 5d
-    { label: "5J", semi: 7 },
-    { label: "5A·6m", semi: 8 },
-    { label: "6M", semi: 9 },
-    { label: "7m", semi: 10 },
-    { label: "7M", semi: 11 },
-  ];
-
-  const headerCells = intervals
-    .map(iv => `<th${iv.tritone ? ' class="td-tritone"' : ''}>${iv.label}</th>`)
-    .join("");
-
-  const rows = CHROMATIC.map(root => {
-    const rootIdx = CHROMATIC.indexOf(root);
-    const cells = intervals.map(iv => {
-      const note = CHROMATIC[(rootIdx + iv.semi) % 12];
-      const cls  = iv.tritone ? ' class="cell-tritone"' : '';
-      return `<td${cls}>${note}</td>`;
-    }).join("");
-    return `<tr><td>${root}</td>${cells}</tr>`;
-  }).join("");
-
-  return `<table class="chromatic-table">
-    <thead><tr><th>Raiz</th>${headerCells}</tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`;
-}
-
-/* =============================
-   Event listeners
-   ============================= */
-
-// Botões de nível
-document.querySelectorAll(".level-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    startQuiz(parseInt(btn.dataset.level, 10));
-  });
-});
-
-// Sair do quiz
-document.getElementById("btn-exit").addEventListener("click", () => {
-  showScreen("screen-start");
-});
-
-// Próxima questão
-document.getElementById("btn-next").addEventListener("click", nextQuestion);
-
-// Confirmar resposta (nível 3)
-document.getElementById("btn-submit-text").addEventListener("click", submitTextAnswer);
-
-// Enter no campo de texto
-document.getElementById("answer-input").addEventListener("keydown", e => {
-  if (e.key === "Enter") submitTextAnswer();
-});
-
-// Resultados: repetir ou voltar ao início
-document.getElementById("btn-retry").addEventListener("click", () => {
-  startQuiz(state.level);
-});
-document.getElementById("btn-home").addEventListener("click", () => {
-  showScreen("screen-start");
-});
-
-// FAB e guia
-const guideOverlay  = document.getElementById("guide-overlay");
-const fabBtn        = document.getElementById("fab-guide");
-const btnCloseGuide = document.getElementById("btn-close-guide");
-
-fabBtn.addEventListener("click", () => {
-  guideOverlay.classList.add("open");
-  guideOverlay.scrollTop = 0;
-});
-
-btnCloseGuide.addEventListener("click", () => {
-  guideOverlay.classList.remove("open");
-});
-
-// Fecha o guia ao pressionar Escape
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && guideOverlay.classList.contains("open")) {
-    guideOverlay.classList.remove("open");
-  }
-});
-
-// Gera a tabela cromática ao carregar a página
-document.getElementById("chromatic-table-container").innerHTML = buildChromaticTable();
